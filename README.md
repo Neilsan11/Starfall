@@ -1,3 +1,7 @@
+<div align="center">
+  <img src="Banner.gif" width="100%">
+</div>
+
 [![Discord](https://img.shields.io/badge/Discord-Join%20Community-5865F2?style=for-the-badge&logo=discord&logoColor=white)](https://discord.gg/jR5te5ywnc)
 [![Jump to Releases](https://img.shields.io/badge/⬇_JUMP_TO-RELEASES-8A2BE2?style=for-the-badge&logo=github)](https://github.com/Neilsan11/Starfall/releases)
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](https://www.gnu.org/licenses/gpl-3.0)
