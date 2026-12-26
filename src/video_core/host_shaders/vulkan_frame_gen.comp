@@ -1,0 +1,83 @@
+// SPDX-FileCopyrightText: Copyright 2026 Starfall / Sakura Emulator Project
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+#version 460 core
+
+layout (local_size_x = 16, local_size_y = 8, local_size_z = 1) in;
+
+layout (binding = 0) uniform sampler2D u_prev_frame;
+layout (binding = 1) uniform sampler2D u_curr_frame;
+layout (binding = 2, rgba8) uniform writeonly image2D u_out_frame;
+
+layout (push_constant) uniform PushConstants {
+    float alpha;
+    float flow_scale;
+    uint perf_mode;
+    uint width;
+    uint height;
+} pc;
+
+float luminance(vec3 c) {
+    return dot(c, vec3(0.299, 0.587, 0.114));
+}
+
+void main() {
+    ivec2 coord = ivec2(gl_GlobalInvocationID.xy);
+    if (coord.x >= int(pc.width) || coord.y >= int(pc.height)) {
+        return;
+    }
+
+    vec2 inv_size = vec2(1.0 / float(pc.width), 1.0 / float(pc.height));
+    vec2 uv = (vec2(coord) + 0.5) * inv_size;
+
+    vec4 curr_c = textureLod(u_curr_frame, uv, 0.0);
+    vec4 prev_c = textureLod(u_prev_frame, uv, 0.0);
+
+    // Fast path for lower thermal/GPU overhead on mobile GPUs
+    if (pc.perf_mode != 0u) {
+        float diff = abs(luminance(curr_c.rgb) - luminance(prev_c.rgb));
+        float disocc = smoothstep(0.18, 0.55, diff);
+        float w = mix(pc.alpha, 1.0, disocc * 0.5);
+        imageStore(u_out_frame, coord, vec4(mix(prev_c.rgb, curr_c.rgb, w), curr_c.a));
+        return;
+    }
+
+    // Motion-compensated 8-direction search scaled by flow_scale
+    float radius = mix(1.0, 5.0, clamp(pc.flow_scale, 0.25, 1.0));
+    vec2 best_mv = vec2(0.0);
+    float best_sad = 1e9;
+
+    const ivec2 offsets[9] = ivec2[9](
+        ivec2( 0,  0), ivec2(-1,  0), ivec2( 1,  0),
+        ivec2( 0, -1), ivec2( 0,  1), ivec2(-1, -1),
+        ivec2( 1, -1), ivec2(-1,  1), ivec2( 1,  1)
+    );
+
+    for (int i = 0; i < 9; ++i) {
+        vec2 delta = vec2(offsets[i]) * radius * inv_size;
+        vec2 p_uv = clamp(uv - delta * pc.alpha, inv_size * 0.5, 1.0 - inv_size * 0.5);
+        vec2 c_uv = clamp(uv + delta * (1.0 - pc.alpha), inv_size * 0.5, 1.0 - inv_size * 0.5);
+        vec3 p_s = textureLod(u_prev_frame, p_uv, 0.0).rgb;
+        vec3 c_s = textureLod(u_curr_frame, c_uv, 0.0).rgb;
+        float sad = dot(abs(p_s - c_s), vec3(0.35, 0.45, 0.20));
+        if (sad < best_sad) {
+            best_sad = sad;
+            best_mv = delta;
+        }
+    }
+
+    vec2 mv_prev = clamp(uv - best_mv * pc.alpha, inv_size * 0.5, 1.0 - inv_size * 0.5);
+    vec2 mv_curr = clamp(uv + best_mv * (1.0 - pc.alpha), inv_size * 0.5, 1.0 - inv_size * 0.5);
+    vec3 w_prev = textureLod(u_prev_frame, mv_prev, 0.0).rgb;
+    vec3 w_curr = textureLod(u_curr_frame, mv_curr, 0.0).rgb;
+    vec3 interp = mix(w_prev, w_curr, pc.alpha);
+
+    // Clamp against local min/max to keep crisp HUD/UI edges ghost-free
+    vec3 nb_min = min(prev_c.rgb, curr_c.rgb);
+    vec3 nb_max = max(prev_c.rgb, curr_c.rgb);
+    float confidence = 1.0 - smoothstep(0.06, 0.35, best_sad);
+    vec3 clamped = clamp(interp, nb_min - 0.03, nb_max + 0.03);
+    vec3 final_rgb = mix(mix(prev_c.rgb, curr_c.rgb, pc.alpha), clamped, confidence);
+
+    imageStore(u_out_frame, coord, vec4(final_rgb, curr_c.a));
+}
