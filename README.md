@@ -1,4 +1,4 @@
-<div align="center">
+<div align="left">
   <img src="Banner.gif" width="50%">
 </div>
 
