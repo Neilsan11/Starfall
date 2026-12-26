@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="Banner.gif" width="40%">
+  <img src="Banner.gif" width="50%">
 </div>
 
 [![Discord](https://img.shields.io/badge/Discord-Join%20Community-5865F2?style=for-the-badge&logo=discord&logoColor=white)](https://discord.gg/jR5te5ywnc)
