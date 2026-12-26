@@ -44,3 +44,14 @@ cd src\android
 ## Documentation & License
 - Reverse-engineering provenance from `Sakura-optimized-release.apk`: [docs/REVERSE_ENGINEERING.md](docs/REVERSE_ENGINEERING.md) and [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 - License: **GPL-3.0-or-later** ([LICENSE.txt](LICENSE.txt))
+
+
+## Star History
+
+<a href="https://www.star-history.com/?repos=neilsan11%2Fstarfall&type=date&legend=top-left">
+ <picture>
+   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/chart?repos=neilsan11/starfall&type=date&theme=dark&legend=top-left" />
+   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/chart?repos=neilsan11/starfall&type=date&legend=top-left" />
+   <img alt="Star History Chart" src="https://api.star-history.com/chart?repos=neilsan11/starfall&type=date&legend=top-left" />
+ </picture>
+</a>
