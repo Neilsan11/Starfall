@@ -1,4 +1,5 @@
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](https://www.gnu.org/licenses/gpl-3.0)
+[![Discord](https://img.shields.io/badge/Discord-Join%20Community-5865F2?style=for-the-badge&logo=discord&logoColor=white)](https://discord.gg/jR5te5ywnc)
 # Starfall (Sakura Emulator Revival) — `org.suyu.suyu_emu.optimized`
 
 **Starfall** is an open-source Android Nintendo Switch emulator frontend and native Vulkan/ARM64 fork built on the **Sakura** / **[suyu-main](https://github.com/suyu-emu/suyu-main)** codebase (`GPL-3.0-or-later`).
